@@ -1,0 +1,964 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Punto Chance PRO - Colombia</title>
+    <!-- Librería para tomar foto al ticket (WhatsApp Imagen) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #166534;
+            --primary-light: #dcfce7;
+            --secondary: #facc15;
+            --secondary-dark: #854d0e;
+            --bg-color: #f3f4f6;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --danger: #ef4444;
+            --blue: #2563eb;
+            --blue-bg: #dbeafe;
+            --whatsapp: #25D366;
+            --whatsapp-dark: #128C7E;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding-bottom: calc(120px + env(safe-area-inset-bottom)); 
+        }
+
+        .container { max-width: 500px; margin: 0 auto; width: 100%; }
+
+        /* HEADER */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: max(12px, env(safe-area-inset-top)) 16px 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .brand { font-size: 20px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+        .brand span { color: var(--secondary); }
+        .header-actions { display: flex; gap: 12px; }
+        .icon-btn {
+            background: rgba(255,255,255,0.2); border: none; color: white;
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+        }
+
+        /* BARRA BLUETOOTH */
+        .bt-bar {
+            background-color: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 8px;
+            display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+        }
+        .bt-status { display: flex; align-items: center; gap: 6px; color: #d1d5db; }
+        .bt-status.connected { color: #bfdbfe; font-weight: bold; }
+        .btn-bt {
+            background-color: var(--blue); color: white; border: none;
+            padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+        .card {
+            background: var(--surface); padding: 16px; border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid var(--border);
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .card-title { font-size: 16px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .step-badge {
+            width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;
+        }
+        .step-1 { background: var(--primary-light); color: var(--primary); }
+        .step-2 { background: var(--blue-bg); color: var(--blue); }
+
+        /* VALOR Y NÚMEROS (PASO 1) */
+        .input-group-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px;}
+        .val-custom-input { 
+            width: 100px; padding: 12px 8px; font-size: 18px; font-weight: bold; 
+            text-align: center; border: 2px solid var(--border); border-radius: 8px; 
+            outline: none;
+        }
+        .val-custom-input:focus { border-color: var(--primary); }
+
+        .num-input-large {
+            flex: 1; padding: 12px; font-size: 18px; border: 2px solid var(--border);
+            border-radius: 8px; outline: none; font-family: monospace; letter-spacing: 2px;
+            width: 100%;
+        }
+        .num-input-large:focus { border-color: var(--primary); }
+        
+        .btn-add-num {
+            background: var(--primary); color: white; border: none;
+            padding: 0 18px; border-radius: 8px; font-weight: bold; font-size: 24px; 
+            cursor: pointer; display: flex; justify-content: center; align-items: center;
+        }
+
+        .chips-container { display: flex; flex-direction: column; gap: 6px; }
+        .chip {
+            background: var(--primary-light); color: var(--primary);
+            padding: 8px 12px; border-radius: 8px; font-size: 15px;
+            display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--primary);
+        }
+        .chip-delete { background: white; border: 1px solid var(--primary); color: var(--danger); width: 26px; height: 26px; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 18px; font-weight: bold; cursor: pointer;}
+
+        /* LOTERÍAS (PASO 2) */
+        .lottery-tabs { display: flex; gap: 4px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+        .tab-btn {
+            background: var(--bg-color); border: 1px solid var(--border);
+            padding: 8px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;
+            color: var(--text-muted); cursor: pointer; white-space: nowrap;
+        }
+        .tab-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+        
+        .loterias-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .loteria-btn {
+            background: white; border: 1px solid var(--border); padding: 10px;
+            border-radius: 8px; text-align: left; font-size: 12px; color: var(--text-muted);
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+        }
+        .loteria-btn.active { background: var(--blue-bg); border-color: var(--blue); color: #1e3a8a; font-weight: bold; }
+        .lot-day { font-size: 10px; color: #9ca3af; display: block; margin-top: 2px; font-weight: normal; }
+
+        /* BOTÓN AGREGAR AL CARRITO */
+        .btn-add-cart {
+            width: 100%; background: var(--secondary); color: var(--secondary-dark); border: none;
+            padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        .btn-add-cart:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* CARRITO */
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--bg-color); padding: 10px; border-radius: 8px; margin-bottom: 8px;
+        }
+        .cart-num { font-size: 18px; font-weight: 900; }
+        .cart-lot { font-size: 12px; color: var(--text-muted); }
+        .cart-val { font-weight: bold; color: var(--primary); }
+        .btn-delete-cart { background: #fee2e2; color: #ef4444; border: none; padding: 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: center; align-items: center;}
+
+        /* BARRA INFERIOR (VENDER) */
+        .bottom-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white;
+            padding: 16px 16px calc(16px + env(safe-area-inset-bottom)) 16px; 
+            border-top: 1px solid var(--border); z-index: 20;
+            box-shadow: 0 -10px 15px -3px rgba(0,0,0,0.1); display: none;
+        }
+        .bottom-content { max-width: 500px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+        .total-text { font-size: 12px; font-weight: bold; color: var(--text-muted); text-transform: uppercase; }
+        .total-amount { font-size: 24px; font-weight: 900; color: var(--primary); }
+        .btn-sell { flex: 1; background: var(--primary); color: white; border: none; padding: 16px; border-radius: 12px; font-size: 18px; font-weight: 900; cursor: pointer; }
+
+        /* MODALES */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7);
+            z-index: 50; display: none; justify-content: center; align-items: center; padding: 16px;
+        }
+        .modal-content {
+            background: white; width: 100%; max-width: 400px; border-radius: 12px;
+            display: flex; flex-direction: column; max-height: 90vh; overflow: hidden;
+        }
+        .modal-header { background: var(--primary); color: white; padding: 16px; text-align: center; font-weight: bold; position: relative; flex-shrink: 0;}
+        .close-modal-x { position: absolute; right: 16px; top: 16px; background: none; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; }
+        .modal-body { padding: 16px; overflow-y: auto; flex: 1; }
+        
+        /* FORMULARIOS CONFIG */
+        .form-group { margin-bottom: 12px; }
+        .form-label { display: block; font-size: 12px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px; }
+        .form-input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+        .btn-save { width: 100%; background: var(--primary); color: white; border: none; padding: 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        /* TICKET PREVIEW Y WHATSAPP */
+        .ticket-paper { background: #fefce8; padding: 16px; font-family: monospace; font-size: 12px; border: 1px dashed #ccc; margin-bottom: 16px; color: black; }
+        .btn-action { width: 100%; border: none; padding: 14px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 8px; display: flex; justify-content: center; align-items: center; gap: 8px;}
+        .btn-print { background: var(--blue); color: white; }
+        .btn-print:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+        .btn-wa-text { background: var(--whatsapp); color: white; }
+        .btn-wa-image { background: var(--whatsapp-dark); color: white; }
+        
+        /* PANTALLA DE BLOQUEO DE LICENCIA */
+        #license-lock-screen {
+            position: fixed; inset: 0; background: #111827; z-index: 99999;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            padding: 24px; text-align: center; color: white;
+        }
+        .lock-icon { width: 80px; height: 80px; color: var(--danger); margin-bottom: 16px; }
+        .license-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; margin-bottom: 16px; }
+        .badge-active { background: #dcfce7; color: #166534; }
+        .badge-expired { background: #fee2e2; color: #991b1b; }
+
+        .d-none { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE BLOQUEO (Suscripción Vencida) -->
+    <div id="license-lock-screen">
+        <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <h1 style="color: var(--danger); margin-bottom: 12px; font-size: 28px;">Sistema Bloqueado</h1>
+        <p style="color: #9ca3af; margin-bottom: 30px; font-size: 16px; line-height: 1.5;">
+            El tiempo de uso de su suscripción ha expirado.<br>Por favor, contacte a su proveedor de software para renovar la licencia y seguir vendiendo.
+        </p>
+        <button onclick="intentarDesbloqueoAdmin()" style="background: var(--blue); color: white; border: none; padding: 16px 32px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;">
+            Ingresar Código de Activación
+        </button>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL DE LA APP -->
+    <div class="container" id="app-container" style="display: none;">
+        <!-- HEADER -->
+        <header>
+            <div class="header-top">
+                <div class="brand" id="ui-brand-name">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                    <span>Punto</span>Chance
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="btn-open-report" title="Reporte">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    </button>
+                    <button class="icon-btn" id="btn-open-config" title="Configuración">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="bt-bar">
+                <div class="bt-status" id="bt-status-indicator">
+                    <svg id="icon-bt-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 7 10 10-5 5V2l5 5-10 10"/></svg>
+                    <span id="bt-text">Impresora no conectada</span>
+                </div>
+                <button class="btn-bt" id="btn-connect">Conectar POS</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- PASO 1: NÚMEROS Y VALOR -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><span class="step-badge step-1">1</span> Ingrese Valor y Números</div>
+                </div>
+
+                <div class="input-group-row">
+                    <span style="font-weight: 900; color: var(--text-muted); font-size: 20px;">$</span>
+                    <input type="number" id="input-valor" class="val-custom-input" placeholder="Valor" inputmode="numeric">
+                    <input type="tel" id="num-manual-input" class="num-input-large" placeholder="Nro (ej: 4425)">
+                    <button class="btn-add-num" id="btn-add-num-action">+</button>
+                </div>
+
+                <div id="chips-container" class="chips-container"></div>
+            </div>
+
+            <!-- PASO 2: LOTERÍAS -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><span class="step-badge step-2">2</span> Seleccione Loterías</div>
+                </div>
+                
+                <div class="lottery-tabs">
+                    <button class="tab-btn active" data-filter="diario">Sorteos Diarios</button>
+                    <button class="tab-btn" data-filter="principal">Loterías Principales</button>
+                    <button class="tab-btn" id="btn-select-all" style="border-style: dashed;">Seleccionar Todas</button>
+                </div>
+                <div class="loterias-grid" id="loterias-container"></div>
+            </div>
+
+            <!-- BOTÓN AGREGAR -->
+            <button class="btn-add-cart" id="btn-add-cart" disabled>
+                ➕ AGREGAR AL TICKET
+            </button>
+
+            <!-- CARRITO -->
+            <div class="card d-none" id="cart-card" style="border-top: 4px solid var(--primary); margin-bottom: 20px;">
+                <div class="card-title" style="justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px;">
+                    <span>Ticket en Curso</span>
+                    <span id="cart-count" style="background: var(--primary-light); color: var(--primary); padding: 2px 10px; border-radius: 20px; font-size: 12px;">0</span>
+                </div>
+                <div id="cart-items"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- BARRA INFERIOR DE VENTA -->
+    <div class="bottom-bar" id="bottom-bar">
+        <div class="bottom-content">
+            <div style="flex: 1;">
+                <div class="total-text">Total a Pagar</div>
+                <div class="total-amount" id="total-amount">$ 0</div>
+            </div>
+            <button class="btn-sell" id="btn-sell-action">
+                VENDER TICKET
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN (Con info de licencia) -->
+    <div class="modal-overlay" id="modal-config">
+        <div class="modal-content">
+            <div class="modal-header">
+                Configuración del Punto
+                <button class="close-modal-x" onclick="cerrarModal('modal-config')">&times;</button>
+            </div>
+            <div class="modal-body">
+                
+                <!-- Estado de la Licencia Visible para la Vendedora -->
+                <div style="background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 16px; text-align: center;">
+                    <span style="font-size: 12px; color: var(--text-muted); font-weight: bold; display: block; margin-bottom: 4px;">ESTADO DEL SISTEMA</span>
+                    <span id="license-status-badge" class="license-badge">Calculando...</span>
+                    <!-- Botón oculto para el Admin -->
+                    <button onclick="intentarDesbloqueoAdmin()" style="display:block; margin: 8px auto 0 auto; background:none; border:none; color: var(--blue); font-size:11px; text-decoration: underline; cursor:pointer;">Renovar Licencia (Solo Admin)</button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nombre del Negocio / Punto</label>
+                    <input type="text" id="config-nombre" class="form-input" placeholder="Ej. Chance La Suerte">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nombre de la Vendedora</label>
+                    <input type="text" id="config-vendedora" class="form-input" placeholder="Ej. Maria Perez">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Número de WhatsApp de la Chancera</label>
+                    <input type="tel" id="config-whatsapp" class="form-input" placeholder="Ej. 3001234567">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mensaje al final del ticket</label>
+                    <input type="text" id="config-mensaje" class="form-input" placeholder="¡Mucha suerte!">
+                </div>
+                <button class="btn-save" id="btn-save-config">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REPORTE -->
+    <div class="modal-overlay" id="modal-report">
+        <div class="modal-content">
+            <div class="modal-header">
+                Ventas de Hoy
+                <button class="close-modal-x" onclick="cerrarModal('modal-report')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="dash-card">
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: bold; text-transform: uppercase;">Total Recaudado</div>
+                    <div class="dash-val" id="report-total">$ 0</div>
+                    <div style="font-size: 13px; margin-top: 4px;" id="report-count">0 Tickets vendidos</div>
+                </div>
+                <h3 style="font-size: 14px; margin-bottom: 8px;">Últimos tickets</h3>
+                <div id="sales-list-container"></div>
+                <button class="btn-save" style="margin-top: 16px; background: white; color: var(--danger); border: 1px solid var(--danger);" id="btn-clear-sales">Limpiar Historial</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TICKET (COMPRA EXITOSA) -->
+    <div class="modal-overlay" id="modal-ticket">
+        <div class="modal-content">
+            <div class="modal-header">
+                VENTA EXITOSA
+            </div>
+            <div class="modal-body" style="background: #f3f4f6;">
+                <div id="capture-area" style="background: #ffffff; padding: 10px; border: 1px dashed #ccc; margin-bottom: 16px;">
+                    <div class="ticket-paper" id="ticket-paper-content" style="border: none; margin: 0; padding: 0;"></div>
+                </div>
+
+                <div style="background: white; padding: 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border);">
+                    <label style="font-size: 13px; font-weight: bold; color: var(--text-main); display: block; margin-bottom: 8px;">📲 Enviar al Cliente</label>
+                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                        <input type="tel" id="wa-cliente" placeholder="WhatsApp Cliente" class="form-input" style="flex: 1; margin: 0; padding: 10px;">
+                        <button class="btn-action btn-wa-text" id="btn-wa-text" style="width: auto; margin: 0; padding: 0 16px;">Enviar</button>
+                    </div>
+                    <button class="btn-action btn-wa-image" id="btn-wa-image">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                        Compartir Imagen del Ticket
+                    </button>
+                </div>
+
+                <button class="btn-action btn-print" id="btn-print" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                    Impresora No Conectada
+                </button>
+                
+                <button class="btn-action" style="background: white; color: var(--text-main); border: 1px solid var(--border);" onclick="cerrarModal('modal-ticket')">
+                    Cerrar y Nueva Venta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- JAVASCRIPT --- -->
+    <script>
+        // ==========================================
+        // SISTEMA DE LICENCIAS (ADMINISTRADOR)
+        // ==========================================
+        const ADMIN_PASSWORD = "SUPERCHANCE2026"; // <-- CONTRASEÑA PARA AGREGAR DÍAS
+        let licenseStatus = { isExpired: false, daysLeft: 0 };
+
+        function checkLicense() {
+            let expiration = localStorage.getItem('chance_expiration');
+            const now = Date.now();
+
+            // Si es la primera vez que se abre la app, regalamos 1 día de prueba por defecto.
+            if (!expiration) {
+                // 1 día = 24 horas * 60 min * 60 seg * 1000 ms = 86400000
+                expiration = now + (1 * 86400000); 
+                localStorage.setItem('chance_expiration', expiration);
+            }
+
+            const expDate = parseInt(expiration);
+            
+            if (now > expDate) {
+                // LICENCIA VENCIDA - BLOQUEAR APP
+                licenseStatus.isExpired = true;
+                licenseStatus.daysLeft = 0;
+                document.getElementById('license-lock-screen').style.display = 'flex';
+                document.getElementById('app-container').style.display = 'none';
+                document.getElementById('bottom-bar').style.display = 'none';
+            } else {
+                // LICENCIA ACTIVA - PERMITIR USO
+                licenseStatus.isExpired = false;
+                // Calcular días restantes
+                licenseStatus.daysLeft = Math.ceil((expDate - now) / 86400000);
+                document.getElementById('app-container').style.display = 'block';
+            }
+        }
+
+        function intentarDesbloqueoAdmin() {
+            const pass = prompt("Acceso Restringido.\nIngrese la Contraseña de Administrador:");
+            if (pass === ADMIN_PASSWORD) {
+                const diasStr = prompt("CONTRASEÑA ACEPTADA.\n¿Cuántos días de licencia desea agregar a este dispositivo? (Ejemplo: 30)", "30");
+                const dias = parseInt(diasStr);
+                
+                if (!isNaN(dias) && dias > 0) {
+                    let currentExp = parseInt(localStorage.getItem('chance_expiration')) || Date.now();
+                    // Si ya estaba vencida, los días cuentan a partir de hoy. Si no, se suman a los que ya tenía.
+                    if (currentExp < Date.now()) currentExp = Date.now(); 
+                    
+                    const newExp = currentExp + (dias * 86400000);
+                    localStorage.setItem('chance_expiration', newExp);
+                    
+                    alert(`¡Éxito! Se han agregado ${dias} días de licencia.`);
+                    location.reload(); // Recargar la aplicación
+                } else {
+                    alert("Operación cancelada. Debes ingresar un número válido de días.");
+                }
+            } else if (pass !== null) {
+                alert("Contraseña Incorrecta.");
+            }
+        }
+
+        // ==========================================
+        // CÓDIGO NORMAL DE LA APLICACIÓN
+        // ==========================================
+        const formatCOP = (valor) => { return '$ ' + valor.toLocaleString('es-CO'); };
+
+        const DATABASE_LOTERIAS = [
+            { id: 'ch_dia', nombre: 'Chontico Día', tipo: 'diario', desc: '1:00 PM' },
+            { id: 'ch_noche', nombre: 'Chontico Noche', tipo: 'diario', desc: '7:00/8:00 PM' },
+            { id: 'si_dia', nombre: 'Sinuano Día', tipo: 'diario', desc: '2:30 PM' },
+            { id: 'si_noche', nombre: 'Sinuano Noche', tipo: 'diario', desc: '10:30 PM' },
+            { id: 'pa_dia', nombre: 'Paisita Día', tipo: 'diario', desc: '1:00 PM' },
+            { id: 'pa_noche', nombre: 'Paisita Noche', tipo: 'diario', desc: '6:00 PM' },
+            { id: 'do_man', nombre: 'Dorado Mañana', tipo: 'diario', desc: '10:55 AM' },
+            { id: 'do_tar', nombre: 'Dorado Tarde', tipo: 'diario', desc: '3:30 PM' },
+            { id: 'as_sol', nombre: 'Astro Sol', tipo: 'diario', desc: '2:30 PM' },
+            { id: 'as_lun', nombre: 'Astro Luna', tipo: 'diario', desc: '10:30 PM' },
+            { id: 'l_tol', nombre: 'Lot. del Tolima', tipo: 'principal', desc: 'Lunes' },
+            { id: 'l_cruz', nombre: 'Lot. Cruz Roja', tipo: 'principal', desc: 'Martes' },
+            { id: 'l_val', nombre: 'Lot. del Valle', tipo: 'principal', desc: 'Miércoles' },
+            { id: 'l_bog', nombre: 'Lot. de Bogotá', tipo: 'principal', desc: 'Jueves' },
+            { id: 'l_med', nombre: 'Lot. de Medellín', tipo: 'principal', desc: 'Viernes' },
+            { id: 'l_ris', nombre: 'Lot. de Risaralda', tipo: 'principal', desc: 'Viernes' },
+            { id: 'l_boy', nombre: 'Lot. de Boyacá', tipo: 'principal', desc: 'Sábado' },
+            { id: 'l_bal', nombre: 'Baloto', tipo: 'principal', desc: 'Miércoles/Sábado' }
+        ];
+
+        let currentNumbersObjects = []; 
+        let selectedLotteries = [];
+        let carrito = [];
+        let ticketComprado = null;
+        let config = JSON.parse(localStorage.getItem('chanceConfig')) || { 
+            nombreNegocio: 'Punto Chance', vendedora: '', whatsapp: '', mensaje: '¡Mucha suerte!' 
+        };
+        let currentLotteryFilter = 'diario';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // VERIFICACIÓN DE LICENCIA AL INICIAR
+            checkLicense();
+            
+            // Si la licencia expiró, detenemos la carga gráfica de la app
+            if(licenseStatus.isExpired) return;
+
+            aplicarConfiguracion();
+            renderLoterias();
+            
+            // Eventos Modales
+            document.getElementById('btn-open-report').addEventListener('click', () => {
+                generarReporte();
+                document.getElementById('modal-report').style.display = 'flex';
+            });
+            document.getElementById('btn-open-config').addEventListener('click', () => {
+                document.getElementById('config-nombre').value = config.nombreNegocio;
+                document.getElementById('config-vendedora').value = config.vendedora;
+                document.getElementById('config-whatsapp').value = config.whatsapp;
+                document.getElementById('config-mensaje').value = config.mensaje;
+                
+                // Actualizar Badge de Licencia
+                const badge = document.getElementById('license-status-badge');
+                badge.textContent = `Licencia Activa (${licenseStatus.daysLeft} días restantes)`;
+                badge.className = 'license-badge badge-active';
+
+                document.getElementById('modal-config').style.display = 'flex';
+            });
+
+            document.getElementById('btn-save-config').addEventListener('click', guardarConfiguracion);
+            document.getElementById('btn-clear-sales').addEventListener('click', limpiarVentas);
+
+            // Ingreso de Números
+            document.getElementById('btn-add-num-action').addEventListener('click', procesarNumerosInput);
+            document.getElementById('num-manual-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === ',') {
+                    e.preventDefault(); procesarNumerosInput();
+                }
+            });
+
+            // Tabs Loterias
+            document.querySelectorAll('.tab-btn[data-filter]').forEach(btn => {
+                btn.addEventListener('click', (e) => filtrarLoterias(e.target.dataset.filter, e.target));
+            });
+            document.getElementById('btn-select-all').addEventListener('click', seleccionarTodasLoteriasVisibles);
+
+            // Botones Principales
+            document.getElementById('btn-add-cart').addEventListener('click', agregarAlCarrito);
+            document.getElementById('btn-sell-action').addEventListener('click', realizarVenta);
+            
+            // Acciones Extras
+            document.getElementById('btn-connect').addEventListener('click', connectBluetooth);
+            document.getElementById('btn-print').addEventListener('click', printBluetoothTicket);
+            document.getElementById('btn-wa-text').addEventListener('click', enviarWhatsAppTexto);
+            document.getElementById('btn-wa-image').addEventListener('click', compartirWhatsAppImagen);
+        });
+
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function guardarConfiguracion() {
+            config.nombreNegocio = document.getElementById('config-nombre').value || 'Punto Chance';
+            config.vendedora = document.getElementById('config-vendedora').value;
+            config.whatsapp = document.getElementById('config-whatsapp').value;
+            config.mensaje = document.getElementById('config-mensaje').value || '¡Mucha suerte!';
+            localStorage.setItem('chanceConfig', JSON.stringify(config));
+            aplicarConfiguracion();
+            cerrarModal('modal-config');
+        }
+
+        function aplicarConfiguracion() {
+            document.getElementById('ui-brand-name').innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--secondary)" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg> ${config.nombreNegocio}`;
+        }
+
+        function procesarNumerosInput() {
+            const inputEl = document.getElementById('num-manual-input');
+            const valorEl = document.getElementById('input-valor');
+            
+            const rawText = inputEl.value;
+            const matches = rawText.match(/\b\d{3,4}\b/g); 
+            let valAsignado = parseInt(valorEl.value);
+            
+            if(isNaN(valAsignado) || valAsignado < 100) {
+                alert("Por favor ingresa un valor de apuesta válido primero."); 
+                valorEl.focus(); return;
+            }
+
+            if (matches) {
+                matches.forEach(num => {
+                    currentNumbersObjects.push({
+                        id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+                        numero: num, valor: valAsignado
+                    });
+                });
+                renderChips();
+            }
+            
+            inputEl.value = ''; valorEl.value = ''; valorEl.focus(); 
+            validarBotonAgregarTicket();
+        }
+
+        function renderChips() {
+            const container = document.getElementById('chips-container');
+            container.innerHTML = '';
+            
+            currentNumbersObjects.forEach(obj => {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.innerHTML = `
+                    <div style="display:flex; align-items:center; gap: 8px;">
+                        <span style="font-weight:900; letter-spacing: 2px;">${obj.numero}</span>
+                        <span style="font-size:13px; opacity:0.9;">(${formatCOP(obj.valor)})</span>
+                    </div>
+                    <button class="chip-delete" data-id="${obj.id}">&times;</button>
+                `;
+                container.appendChild(chip);
+            });
+
+            document.querySelectorAll('.chip-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentNumbersObjects = currentNumbersObjects.filter(n => n.id !== e.target.dataset.id);
+                    renderChips(); validarBotonAgregarTicket();
+                });
+            });
+        }
+
+        function filtrarLoterias(tipo, btnElement) {
+            currentLotteryFilter = tipo;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if(btnElement) btnElement.classList.add('active');
+            renderLoterias();
+        }
+
+        function renderLoterias() {
+            const container = document.getElementById('loterias-container');
+            container.innerHTML = '';
+            const filtradas = DATABASE_LOTERIAS.filter(l => l.tipo === currentLotteryFilter);
+            
+            filtradas.forEach(lot => {
+                const isSelected = selectedLotteries.includes(lot.id);
+                const btn = document.createElement('button');
+                btn.className = `loteria-btn ${isSelected ? 'active' : ''}`;
+                btn.dataset.id = lot.id;
+                btn.innerHTML = `
+                    <div>
+                        <div style="font-weight: ${isSelected ? 'bold' : 'normal'};">${lot.nombre}</div>
+                        <span class="lot-day">${lot.desc}</span>
+                    </div>
+                    ${isSelected ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' : ''}
+                `;
+                container.appendChild(btn);
+            });
+
+            document.querySelectorAll('.loteria-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.closest('.loteria-btn').dataset.id;
+                    const index = selectedLotteries.indexOf(id);
+                    if (index > -1) selectedLotteries.splice(index, 1);
+                    else selectedLotteries.push(id);
+                    renderLoterias(); validarBotonAgregarTicket();
+                });
+            });
+        }
+
+        function seleccionarTodasLoteriasVisibles() {
+            const filtradas = DATABASE_LOTERIAS.filter(l => l.tipo === currentLotteryFilter);
+            const todasSeleccionadas = filtradas.every(l => selectedLotteries.includes(l.id));
+            if (todasSeleccionadas) {
+                selectedLotteries = selectedLotteries.filter(id => !filtradas.find(l => l.id === id));
+            } else {
+                filtradas.forEach(l => { if (!selectedLotteries.includes(l.id)) selectedLotteries.push(l.id); });
+            }
+            renderLoterias(); validarBotonAgregarTicket();
+        }
+
+        function validarBotonAgregarTicket() {
+            document.getElementById('btn-add-cart').disabled = !(currentNumbersObjects.length > 0 && selectedLotteries.length > 0);
+        }
+
+        function agregarAlCarrito() {
+            currentNumbersObjects.forEach(numObj => {
+                selectedLotteries.forEach(lotId => {
+                    const lotObj = DATABASE_LOTERIAS.find(l => l.id === lotId);
+                    carrito.push({
+                        id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+                        numero: numObj.numero, loteria: lotObj.nombre, valor: numObj.valor
+                    });
+                });
+            });
+
+            currentNumbersObjects = []; selectedLotteries = [];
+            renderChips(); renderLoterias(); validarBotonAgregarTicket(); renderCarrito();
+        }
+
+        function renderCarrito() {
+            const card = document.getElementById('cart-card');
+            const bottom = document.getElementById('bottom-bar');
+            const container = document.getElementById('cart-items');
+            
+            if (carrito.length === 0) {
+                card.classList.add('d-none'); bottom.style.display = 'none'; return;
+            }
+
+            card.classList.remove('d-none'); bottom.style.display = 'block';
+            document.getElementById('cart-count').textContent = carrito.length;
+            
+            let total = 0; container.innerHTML = '';
+
+            carrito.forEach(item => {
+                total += item.valor;
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <span class="cart-num">${item.numero}</span>
+                            <span class="cart-lot">${item.loteria}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span class="cart-val">${formatCOP(item.valor)}</span>
+                            <button class="btn-delete-cart" data-id="${item.id}">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events: none;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('total-amount').textContent = formatCOP(total);
+
+            document.querySelectorAll('.btn-delete-cart').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    carrito = carrito.filter(item => item.id !== e.target.closest('.btn-delete-cart').dataset.id);
+                    renderCarrito();
+                });
+            });
+        }
+
+        function realizarVenta() {
+            const now = new Date();
+            const fechaStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            const total = carrito.reduce((s, i) => s + i.valor, 0);
+
+            ticketComprado = {
+                trx: 'TRX' + Math.floor(10000 + Math.random() * 90000),
+                fecha: fechaStr, fechaCorta: fechaStr.split(' ')[0],
+                vendedora: config.vendedora || 'Cajero',
+                waPunto: config.whatsapp || 'No registrado',
+                apuestas: [...carrito], total: total
+            };
+
+            let historial = JSON.parse(localStorage.getItem('chanceVentas')) || [];
+            historial.push({
+                trx: ticketComprado.trx, fechaCorta: ticketComprado.fechaCorta, total: ticketComprado.total, cantItems: ticketComprado.apuestas.length
+            });
+            localStorage.setItem('chanceVentas', JSON.stringify(historial));
+
+            document.getElementById('wa-cliente').value = ''; 
+            carrito = []; renderCarrito();
+            mostrarTicketVirtual();
+        }
+
+        function generarReporte() {
+            const historial = JSON.parse(localStorage.getItem('chanceVentas')) || [];
+            let totalHoy = 0, countHoy = 0, htmlList = '';
+            const ultimas = historial.slice(-10).reverse();
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            historial.forEach(v => {
+                if(v.fechaCorta === todayStr) { totalHoy += v.total; countHoy++; }
+            });
+
+            document.getElementById('report-total').textContent = formatCOP(totalHoy);
+            document.getElementById('report-count').textContent = `${countHoy} Tickets vendidos hoy`;
+
+            ultimas.forEach(v => {
+                htmlList += `
+                    <div class="sale-item">
+                        <div>
+                            <div style="font-weight: bold;">${v.trx}</div>
+                            <div style="font-size:10px; color: gray;">${v.fechaCorta} (${v.cantItems} apuestas)</div>
+                        </div>
+                        <div style="font-weight: bold; color: var(--primary);">${formatCOP(v.total)}</div>
+                    </div>
+                `;
+            });
+            if(ultimas.length === 0) htmlList = '<p style="color:gray; text-align:center; padding: 10px;">No hay ventas registradas</p>';
+            document.getElementById('sales-list-container').innerHTML = htmlList;
+        }
+
+        function limpiarVentas() {
+            if(confirm("¿Estás seguro de borrar el historial de ventas? Esto no se puede deshacer.")) {
+                localStorage.removeItem('chanceVentas'); generarReporte();
+            }
+        }
+
+        function mostrarTicketVirtual() {
+            const paper = document.getElementById('ticket-paper-content');
+            let html = `
+                <div style="text-align: center; border-bottom: 1px dashed #ccc; padding-bottom: 8px; margin-bottom: 8px;">
+                    <strong style="font-size: 16px;">${config.nombreNegocio.toUpperCase()}</strong><br>
+                    <span style="font-size: 11px;">Vendedora: ${ticketComprado.vendedora}</span><br>
+                    <span style="font-size: 11px;">WhatsApp: ${ticketComprado.waPunto}</span><br>
+                    <span style="font-size: 11px;">Fecha: ${ticketComprado.fecha}</span><br>
+                    <span style="font-size: 11px;">Recibo: ${ticketComprado.trx}</span>
+                </div>
+                <div style="display: flex; font-weight: bold; border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 6px;">
+                    <span style="width: 40px">NUM</span>
+                    <span style="flex: 1">LOTERIA</span>
+                    <span style="text-align: right">VALOR</span>
+                </div>
+            `;
+            ticketComprado.apuestas.forEach(item => {
+                html += `
+                    <div style="display: flex; margin-bottom: 4px;">
+                        <span style="width: 40px; font-weight: bold;">${item.numero}</span>
+                        <span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px;">${item.loteria}</span>
+                        <span style="text-align: right">${formatCOP(item.valor)}</span>
+                    </div>
+                `;
+            });
+            html += `
+                <div style="margin-top: 10px; padding-top: 6px; border-top: 1px dashed #000; text-align: right; font-weight: bold; font-size: 15px;">
+                    TOTAL: ${formatCOP(ticketComprado.total)}
+                </div>
+                <div style="text-align: center; margin-top: 10px; font-style: italic;">${config.mensaje}</div>
+            `;
+            paper.innerHTML = html;
+            document.getElementById('modal-ticket').style.display = 'flex';
+        }
+
+        function enviarWhatsAppTexto() {
+            try {
+                let num = document.getElementById('wa-cliente').value.replace(/\D/g, '');
+                if (!num) return alert('Ingresa el número celular del cliente.');
+                if (num.length === 10) num = '57' + num;
+
+                let text = `🧾 *TICKET DE APUESTA*\n🏪 *${config.nombreNegocio}*\n👩🏻‍💼 Vendedora: ${ticketComprado.vendedora}\n📲 WA Punto: ${ticketComprado.waPunto}\n------------------------\n*Fecha:* ${ticketComprado.fecha}\n*Recibo:* ${ticketComprado.trx}\n------------------------\n*DETALLE DE APUESTAS:*\n\n`;
+                ticketComprado.apuestas.forEach(item => { text += `🔢 *${item.numero}* | 🎰 ${item.loteria} | 💵 ${formatCOP(item.valor)}\n`; });
+                text += `\n------------------------\n💰 *TOTAL PAGADO: ${formatCOP(ticketComprado.total)}*\n------------------------\n_${config.mensaje}_`;
+                
+                window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, '_blank');
+            } catch (error) { alert("Hubo un problema al preparar el mensaje."); }
+        }
+
+        async function compartirWhatsAppImagen() {
+            const btn = document.getElementById('btn-wa-image');
+            const captureArea = document.getElementById('capture-area');
+            const originalContent = btn.innerHTML;
+            
+            btn.innerHTML = 'Generando Foto...'; btn.disabled = true;
+
+            try {
+                await new Promise(r => setTimeout(r, 200)); 
+                const canvas = await html2canvas(captureArea, { scale: 2, backgroundColor: '#ffffff', logging: false });
+                
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], `Ticket_${ticketComprado.trx}.png`, { type: 'image/png' });
+                    
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({ files: [file], title: 'Ticket', text: `Ticket ${ticketComprado.trx} - ${config.nombreNegocio}`});
+                        } catch(e) { console.log("Compartir cancelado"); }
+                    } else {
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url; a.download = file.name; a.click();
+                        URL.revokeObjectURL(url);
+                        alert('Imagen descargada. Envíala desde tu galería.');
+                    }
+                    btn.innerHTML = originalContent; btn.disabled = false;
+                }, 'image/png');
+            } catch (error) {
+                console.error(error); alert('Error al generar la imagen. Intenta con Texto.');
+                btn.innerHTML = originalContent; btn.disabled = false;
+            }
+        }
+
+        // --- IMPRESORA BLUETOOTH ESC/POS ---
+        let printerCharacteristic = null;
+        async function connectBluetooth() {
+            if (!navigator.bluetooth) return alert('Bluetooth Web no soportado. Usa Chrome en Android.');
+            document.getElementById('btn-connect').textContent = 'Buscando...';
+            try {
+                const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2'] });
+                const server = await device.gatt.connect();
+                const services = await server.getPrimaryServices();
+                for (const service of services) {
+                    const characteristics = await service.getCharacteristics();
+                    for (const char of characteristics) {
+                        if (char.properties.write || char.properties.writeWithoutResponse) { printerCharacteristic = char; break; }
+                    }
+                    if (printerCharacteristic) break;
+                }
+                if (!printerCharacteristic) throw new Error('No puerto escritura.');
+                device.addEventListener('gattserverdisconnected', () => { printerCharacteristic = null; updateBtUI(false); });
+                updateBtUI(true);
+            } catch (error) { console.error(error); updateBtUI(false); }
+        }
+
+        function updateBtUI(connected) {
+            const btn = document.getElementById('btn-connect');
+            const status = document.getElementById('bt-status-indicator');
+            const printBtn = document.getElementById('btn-print');
+            if(connected) {
+                btn.style.display = 'none'; status.classList.add('connected');
+                status.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 7 10 10-5 5V2l5 5-10 10"/><line x1="18" x2="21" y1="12" y2="12"/><line x1="3" x2="6" y1="12" y2="12"/></svg> <span>POS Listo</span>`;
+                printBtn.disabled = false;
+                printBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Imprimir Recibo POS`;
+            } else {
+                btn.style.display = 'block'; btn.textContent = 'Conectar POS'; status.classList.remove('connected');
+                status.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 7 10 10-5 5V2l5 5-10 10"/></svg> <span>Impresora Desconectada</span>`;
+                printBtn.disabled = true;
+                printBtn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg> Impresora No Conectada`;
+            }
+        }
+
+        async function printBluetoothTicket() {
+            if(!printerCharacteristic || !ticketComprado) return;
+            const btn = document.getElementById('btn-print');
+            const originalContent = btn.innerHTML;
+            btn.textContent = 'Imprimiendo...'; btn.disabled = true;
+
+            try {
+                let data = []; const encoder = new TextEncoder(); const ESC = 0x1B;
+                const addText = (text) => data.push(...encoder.encode(str.normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
+                
+                data.push(...[ESC, 0x40]); // Init
+                data.push(...[ESC, 0x61, 0x01], ...[ESC, 0x45, 0x01]); // Center & Bold
+                addText("================================\n");
+                addText(` ${config.nombreNegocio.toUpperCase().substring(0,28)} \n`);
+                addText("================================\n");
+                data.push(...[ESC, 0x45, 0x00], ...[ESC, 0x61, 0x00]); // Left & Unbold
+                addText(`Vend: ${ticketComprado.vendedora.substring(0,25)}\n`);
+                addText(`WA: ${ticketComprado.waPunto}\n`);
+                addText(`Fecha: ${ticketComprado.fecha}\nRecibo: ${ticketComprado.trx}\n`);
+                addText("--------------------------------\nNum   Loteria              Valor\n--------------------------------\n");
+                
+                ticketComprado.apuestas.forEach(item => {
+                    const num = item.numero.padEnd(5, ' ');
+                    const lot = item.loteria.substring(0, 15).padEnd(16, ' ');
+                    const val = formatCOP(item.valor).padStart(11, ' ');
+                    addText(`${num}${lot}${val}\n`);
+                });
+
+                addText("--------------------------------\n");
+                data.push(...[ESC, 0x45, 0x01], ...[ESC, 0x61, 0x01]);
+                addText(`TOTAL: ${formatCOP(ticketComprado.total)}\n`);
+                data.push(...[ESC, 0x45, 0x00]);
+                addText(`\n ${config.mensaje} \n\n\n\n\n`); // Feed paper
+
+                for (let i = 0; i < data.length; i += 50) {
+                    await printerCharacteristic.writeValue(new Uint8Array(data.slice(i, i + 50)));
+                    await new Promise(r => setTimeout(r, 20));
+                }
+                btn.innerHTML = originalContent; btn.disabled = false;
+            } catch(e) {
+                console.error(e); alert('Error al imprimir');
+                btn.innerHTML = 'Error - Reintentar'; btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+```
